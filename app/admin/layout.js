@@ -12,6 +12,7 @@ const MENU = [
   { href: '/admin/wholesale', ico: '🏢', label: '도매 회원 승인', perm: 'MANAGE_MEMBERS' },
   { href: '/admin/wholesale-orders', ico: '🚚', label: '도매 주문' },
   { href: '/admin/products', ico: '🍊', label: '상품 관리' },
+  { href: '/admin/detail-maker', ico: '🎨', label: '상세페이지 제작' },
   { href: '/admin/categories', ico: '🗂️', label: '카테고리 관리' },
   { href: '/admin/seasonal', ico: '🗓️', label: '제철 캘린더' },
   { href: '/admin/events', ico: '🎁', label: '특가·이벤트' },
