@@ -14,6 +14,15 @@ export default function AdminDetailMaker() {
   const [targetPk, setTargetPk] = useState('');
   const [assigning, setAssigning] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [zoom, setZoom] = useState(0.75); // 미리보기 배율 (0.5=길게 한눈에, 1=또렷하게)
+  const [guideOpen, setGuideOpen] = useState(false);
+
+  const ZOOMS = [
+    { v: 1, label: '100%' },
+    { v: 0.75, label: '75%' },
+    { v: 0.5, label: '50%' },
+    { v: 0.4, label: '40%' },
+  ];
 
   const loadProducts = () => list('product').then((rows) => setProducts(rows || [])).catch(() => {});
   useEffect(() => { loadProducts(); }, []);
@@ -110,20 +119,29 @@ export default function AdminDetailMaker() {
 
       <div
         style={{
-          background: '#FFF7EE', border: '1px solid #F2DCC4', borderRadius: 14,
-          padding: '16px 18px', marginBottom: 14, fontSize: 13.5, lineHeight: 1.75, color: '#5B4F40',
+          background: '#FFF7EE', border: '1px solid #F2DCC4', borderRadius: 12,
+          padding: guideOpen ? '14px 16px' : '10px 16px', marginBottom: 12, fontSize: 13.5, lineHeight: 1.7, color: '#5B4F40',
         }}
       >
-        <b style={{ color: '#E85D04', fontSize: 14 }}>트렌디 상세페이지를 직접 만들어 올리는 도구예요</b>
-        <ol style={{ margin: '10px 0 0', paddingLeft: 20 }}>
-          <li>아래 편집기 오른쪽 위 <b>⚙ 관리 창</b>에서 <b>문구 · 색상 · 이미지 · 섹션</b>을 상품에 맞게 바꾸세요. (여러 상품은 <b>엑셀</b> 탭에서 양식을 받아 한 번에 작성)</li>
-          <li>완성되면 위의 <b>💾 서버에 저장</b>을 누르세요. 긴 상세페이지가 한 장의 이미지로 서버에 저장되고 주소(URL)가 생겨요.</li>
-          <li>바로 아래에서 <b>상품을 골라 "상세페이지로 지정"</b> 하면 실제 상품 상세에 그대로 보입니다. (또는 URL을 복사해 상품 관리에서 직접 붙여넣기)</li>
-        </ol>
-        <p style={{ margin: '10px 0 0', fontSize: 12.5, color: '#897C6D' }}>
-          ※ 편집기 안의 <b>⬇ 긴 이미지 저장 / PDF / HTML 저장</b>은 내 컴퓨터로 내려받는 기능이고, 위의 <b>💾 서버에 저장</b>은 사이트 서버에 올려 상품에 바로 쓸 수 있게 하는 기능이에요.
-          편집기가 처음 뜰 때 폰트·디자인을 불러오느라 몇 초 걸릴 수 있어요.
-        </p>
+        <button
+          onClick={() => setGuideOpen((o) => !o)}
+          style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', textAlign: 'left', color: '#E85D04', fontWeight: 800, fontSize: 13.5 }}
+        >
+          <span>{guideOpen ? '▾' : '▸'}</span> ℹ️ 사용법 · 트렌디 상세페이지를 만들어 상품에 올리는 도구예요
+        </button>
+        {guideOpen && (
+          <>
+            <ol style={{ margin: '10px 0 0', paddingLeft: 20 }}>
+              <li>아래 편집기 오른쪽 위 <b>⚙ 관리 창</b>에서 <b>문구 · 색상 · 이미지 · 섹션</b>을 상품에 맞게 바꾸세요. (여러 상품은 <b>엑셀</b> 탭에서 양식을 받아 한 번에 작성)</li>
+              <li>완성되면 위의 <b>💾 서버에 저장</b>을 누르세요. 긴 상세페이지가 한 장의 이미지로 서버에 저장되고 주소(URL)가 생겨요.</li>
+              <li>바로 아래에서 <b>상품을 골라 "상세페이지로 지정"</b> 하면 실제 상품 상세에 그대로 보입니다.</li>
+            </ol>
+            <p style={{ margin: '10px 0 0', fontSize: 12.5, color: '#897C6D' }}>
+              ※ 미리보기가 작아 보이면 오른쪽 아래 <b>배율</b>을 <b>50% · 40%</b>로 낮춰 긴 페이지를 한눈에 보세요. 또렷하게 편집할 땐 100%, 넓게 보려면 <b>⛶ 전체 화면</b>을 쓰면 더 편해요.
+              배율은 미리보기만 줄일 뿐, <b>저장되는 이미지 품질에는 영향이 없어요.</b>
+            </p>
+          </>
+        )}
       </div>
 
       {(status || saved) && (
@@ -178,8 +196,31 @@ export default function AdminDetailMaker() {
         </div>
       )}
 
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '0 0 8px', flexWrap: 'wrap' }}>
+        <span style={{ fontSize: 12.5, fontWeight: 700, color: '#6F6354' }}>🔍 미리보기 배율</span>
+        <div style={{ display: 'inline-flex', gap: 4, background: '#EDE7DC', padding: 3, borderRadius: 10 }}>
+          {ZOOMS.map((z) => (
+            <button
+              key={z.v}
+              onClick={() => setZoom(z.v)}
+              style={{
+                fontSize: 12.5, fontWeight: 800, padding: '6px 12px', borderRadius: 8,
+                background: zoom === z.v ? '#1C1714' : 'transparent',
+                color: zoom === z.v ? '#fff' : '#5B4F40',
+              }}
+            >
+              {z.label}
+            </button>
+          ))}
+        </div>
+        <span style={{ fontSize: 12, color: '#897C6D' }}>
+          배율을 낮추면 긴 페이지를 한눈에 볼 수 있어요. (저장 품질과 무관)
+        </span>
+      </div>
+
       <div
         style={{
+          position: 'relative', height: 'calc(100svh - 190px)', minHeight: 520,
           border: '1px solid #E3DCD0', borderRadius: 14, overflow: 'hidden',
           background: '#E6E1D8', boxShadow: '0 8px 30px -18px rgba(60,40,20,.4)',
         }}
@@ -189,7 +230,12 @@ export default function AdminDetailMaker() {
           ref={iframeRef}
           src={MAKER_URL}
           title="상세페이지 제작 편집기"
-          style={{ width: '100%', height: 'calc(100vh - 320px)', minHeight: 520, border: 'none', display: 'block' }}
+          style={{
+            position: 'absolute', top: 0, left: 0,
+            width: `${100 / zoom}%`, height: `${100 / zoom}%`,
+            border: 'none', display: 'block',
+            transform: `scale(${zoom})`, transformOrigin: 'top left',
+          }}
         />
       </div>
     </div>
